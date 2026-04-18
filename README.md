@@ -19,6 +19,8 @@ Trained centralized base model file is already in the repo. To test:
 python -m src.evaluate_saved_model
 ```
 
+if you get an error, type "which python" if it says something like "python: aliased to /usr/bin/python3", then type "unalias python" and run "python -m src.evaluate_saved_model" again
+
 That loads `outputs/models/fashion_cnn_centralized.pt` and evaluates it on the Fashion-MNIST test set.
 
 
