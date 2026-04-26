@@ -24,15 +24,24 @@ if you get an error, type `which python` if it says something like `python: alia
 That loads `outputs/models/fashion_cnn_centralized.pt` and evaluates it on the Fashion-MNIST test set.
 
 
-## Next Steps After The Baseline
+## Federated Training
 
-1. Partition Fashion-MNIST into 5 logical clients with an IID split.
-2. Add a non-IID partitioner so each client gets skewed label distributions.
-3. Implement client local training from a shared global model.
-4. Implement FedAvg aggregation on the server.
-5. Add partial participation and client dropout simulation.
-6. Compare:
-   - centralized baseline
-   - federated IID
-   - federated non-IID
-   - federated non-IID with dropouts
+Run an IID federated experiment:
+
+```bash
+python -m src.train_federated --split iid
+```
+
+Run a non-IID federated experiment:
+
+```bash
+python -m src.train_federated --split non_iid
+```
+
+Run a non-IID experiment with partial participation and client dropouts:
+
+```bash
+python -m src.train_federated --split non_iid --rounds 10 --participation-rate 0.6 --dropout-rate 0.2
+```
+
+

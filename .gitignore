@@ -5,6 +5,8 @@ __pycache__/
 
 outputs/metrics/*.json
 !outputs/metrics/centralized_metrics.json
+!outputs/metrics/federated_iid_metrics.json
+!outputs/metrics/federated_non_iid_metrics.json
 outputs/metrics/*.png
 
 .DS_Store
