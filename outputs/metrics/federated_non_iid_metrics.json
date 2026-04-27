@@ -1,0 +1,281 @@
+{
+    "split": "non_iid",
+    "num_clients": 5,
+    "rounds": 10,
+    "local_epochs": 1,
+    "participation_rate": 1.0,
+    "dropout_rate": 0.0,
+    "client_data_summary": {
+        "0": {
+            "num_samples": 12000,
+            "label_counts": {
+                "3": 6000,
+                "7": 6000
+            }
+        },
+        "1": {
+            "num_samples": 12000,
+            "label_counts": {
+                "2": 6000,
+                "8": 6000
+            }
+        },
+        "2": {
+            "num_samples": 12000,
+            "label_counts": {
+                "5": 6000,
+                "6": 6000
+            }
+        },
+        "3": {
+            "num_samples": 12000,
+            "label_counts": {
+                "4": 6000,
+                "9": 6000
+            }
+        },
+        "4": {
+            "num_samples": 12000,
+            "label_counts": {
+                "0": 6000,
+                "1": 6000
+            }
+        }
+    },
+    "round_metrics": [
+        {
+            "round": 1,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.05108412826920176,
+            "avg_local_train_accuracy": 0.9828833333333333,
+            "test_loss": 2.1283731552124023,
+            "test_accuracy": 0.3973
+        },
+        {
+            "round": 2,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.03728750994304052,
+            "avg_local_train_accuracy": 0.9887166666666667,
+            "test_loss": 1.610041953086853,
+            "test_accuracy": 0.4147
+        },
+        {
+            "round": 3,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.03130350038340598,
+            "avg_local_train_accuracy": 0.9905666666666667,
+            "test_loss": 1.4191022167205811,
+            "test_accuracy": 0.6178
+        },
+        {
+            "round": 4,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.028945644061397425,
+            "avg_local_train_accuracy": 0.9913666666666666,
+            "test_loss": 1.3409663789749144,
+            "test_accuracy": 0.4716
+        },
+        {
+            "round": 5,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.02738583996834008,
+            "avg_local_train_accuracy": 0.9916333333333334,
+            "test_loss": 1.197207106781006,
+            "test_accuracy": 0.6294
+        },
+        {
+            "round": 6,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.025930381563028237,
+            "avg_local_train_accuracy": 0.9922833333333333,
+            "test_loss": 1.1886313175201415,
+            "test_accuracy": 0.5538
+        },
+        {
+            "round": 7,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.022914090925993717,
+            "avg_local_train_accuracy": 0.993,
+            "test_loss": 1.0610728789329529,
+            "test_accuracy": 0.6317
+        },
+        {
+            "round": 8,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.023524065794203956,
+            "avg_local_train_accuracy": 0.9930666666666668,
+            "test_loss": 1.0443877349853516,
+            "test_accuracy": 0.5779
+        },
+        {
+            "round": 9,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.022162007205152122,
+            "avg_local_train_accuracy": 0.9934166666666666,
+            "test_loss": 1.0595885921478272,
+            "test_accuracy": 0.6253
+        },
+        {
+            "round": 10,
+            "selected_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "active_clients": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "dropped_clients": [],
+            "num_updates_used": 5,
+            "avg_local_train_loss": 0.020637098608371658,
+            "avg_local_train_accuracy": 0.9936,
+            "test_loss": 1.1292170335769653,
+            "test_accuracy": 0.5246
+        }
+    ],
+    "final_test_loss": 1.1292170335769653,
+    "final_test_accuracy": 0.5246,
+    "best_test_accuracy": 0.6317,
+    "training_time_seconds": 489.3321051597595
+}

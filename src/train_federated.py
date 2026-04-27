@@ -111,9 +111,16 @@ def get_partition(train_dataset, split, num_clients, shards_per_client, seed):
     return split_dataset_non_iid(train_dataset, num_clients, shards_per_client, seed)
 
 
-def get_output_names(split):
-    if split == "iid":
+def get_output_names(args):
+    if args.split == "iid":
         return FEDERATED_IID_MODEL_FILENAME, FEDERATED_IID_METRICS_FILENAME
+
+    if args.participation_rate < 1.0 or args.dropout_rate > 0.0:
+        return (
+            "fashion_cnn_federated_non_iid_dropout.pt",
+            "federated_non_iid_dropout_metrics.json"
+        )
+
     return FEDERATED_NON_IID_MODEL_FILENAME, FEDERATED_NON_IID_METRICS_FILENAME
 
 
@@ -153,7 +160,7 @@ def main():
     model = FashionCNN().to(DEVICE)
     criterion = nn.CrossEntropyLoss()
 
-    model_filename, metrics_filename = get_output_names(args.split)
+    model_filename, metrics_filename = get_output_names(args)
     model_path = os.path.join(MODEL_DIR, model_filename)
     metrics_path = os.path.join(METRICS_DIR, metrics_filename)
 
