@@ -10,6 +10,7 @@ rcParams["font.family"] = "monospace"
 rcParams["axes.unicode_minus"] = False
 
 METRICS_DIR = "outputs/metrics"
+RESULTS_DIR = "results"
 
 files = {
     "Centralized":                   "centralized_metrics.json",
@@ -52,7 +53,8 @@ for name, filename in files.items():
 df = pd.DataFrame(results)
 print("\n=== Results Table ===")
 print(df.to_string(index=False))
-df.to_csv("comparison_results.csv", index=False)
+os.makedirs(RESULTS_DIR, exist_ok=True)
+df.to_csv(os.path.join(RESULTS_DIR, "comparison_results.csv"), index=False)
 
 labels   = [m.replace("\n", " ") for m in df["Method"]]
 x        = np.arange(len(labels))
@@ -164,7 +166,11 @@ fig.text(0.07, 0.97, "Fashion-MNIST  ·  final round metrics",
          color=SUBTEXT, fontsize=9)
 
 plt.tight_layout(rect=[0, 0.06, 1, 1])
-plt.savefig("accuracy_comparison.png", dpi=160,
-            bbox_inches="tight", facecolor=BG)
+plt.savefig(
+    os.path.join(RESULTS_DIR, "accuracy_comparison.png"),
+    dpi=160,
+    bbox_inches="tight",
+    facecolor=BG
+)
 plt.show()
-print("✓  Saved → accuracy_comparison.png")
+print("✓  Saved → results/accuracy_comparison.png")

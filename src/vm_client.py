@@ -1,7 +1,6 @@
-
-
 import argparse
 import io
+import random
 import time
 
 import requests
@@ -13,12 +12,9 @@ from torch.utils.data import DataLoader
 from src.config import (
     BATCH_SIZE,
     DEVICE,
-    DROPOUT_RATE,
-    FEDERATED_ROUNDS,
     LEARNING_RATE,
     LOCAL_EPOCHS,
     NUM_CLIENTS,
-    PARTICIPATION_RATE,
     RANDOM_SEED,
     SHARDS_PER_CLIENT,
     WEIGHT_DECAY,
@@ -34,14 +30,15 @@ from src.utils import count_correct_predictions, set_seed
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--server-ip",       default="192.168.56.10")
+    parser.add_argument("--server-ip",       default="127.0.0.1")
     parser.add_argument("--port",            type=int, default=5000)
     parser.add_argument("--client-id",       default="client_1")
     parser.add_argument("--split",           choices=["iid", "non_iid"], default="iid")
-    parser.add_argument("--num-clients",     type=int, default=2)
+    parser.add_argument("--num-clients",     type=int, default=NUM_CLIENTS)
     parser.add_argument("--local-epochs",    type=int, default=LOCAL_EPOCHS)
     parser.add_argument("--seed",            type=int, default=RANDOM_SEED)
     parser.add_argument("--shards-per-client", type=int, default=SHARDS_PER_CLIENT)
+    parser.add_argument("--dropout-rate",    type=float, default=0.0)
     parser.add_argument("--poll-interval",   type=float, default=2.0,
                         help="Seconds between status polls")
     return parser.parse_args()
@@ -54,8 +51,18 @@ def get_my_indices(train_dataset, client_id, num_clients, split, shards_per_clie
     else:
         all_indices = split_dataset_non_iid(train_dataset, num_clients, shards_per_client, seed)
 
-    idx = int(client_id.split("_")[-1]) - 1
+    try:
+        idx = int(client_id.split("_")[-1]) - 1
+    except ValueError as error:
+        raise ValueError(
+            "client-id must end with a numeric suffix, for example client_1."
+        ) from error
+
     keys = sorted(all_indices.keys())
+    if idx < 0 or idx >= len(keys):
+        raise ValueError(
+            f"client-id {client_id} is out of range for num-clients={num_clients}."
+        )
     return all_indices[keys[idx]]
 
 
@@ -101,7 +108,15 @@ def bytes_to_state_dict(b):
 
 def main():
     args = parse_args()
+    if args.num_clients <= 0:
+        raise ValueError("num-clients must be positive.")
+    if args.local_epochs <= 0:
+        raise ValueError("local-epochs must be positive.")
+    if not 0 <= args.dropout_rate < 1:
+        raise ValueError("dropout-rate must be in the range [0, 1).")
+
     set_seed(args.seed)
+    client_rng = random.Random(args.seed + int(args.client_id.split("_")[-1]))
 
     base_url = f"http://{args.server_ip}:{args.port}"
     print(f"[{args.client_id}] Connecting to server at {base_url}")
@@ -123,7 +138,12 @@ def main():
         try:
             resp = requests.post(f"{base_url}/register",
                                  json={"client_id": args.client_id,
-                                       "data_size": data_size},
+                                       "data_size": data_size,
+                                       "split": args.split,
+                                       "num_clients": args.num_clients,
+                                       "seed": args.seed,
+                                       "shards_per_client": args.shards_per_client,
+                                       "local_epochs": args.local_epochs},
                                  timeout=10)
             if resp.status_code == 200:
                 print(f"[{args.client_id}] Registered successfully.")
@@ -139,7 +159,11 @@ def main():
 
     while True:
         try:
-            resp = requests.get(f"{base_url}/get_model", timeout=30)
+            resp = requests.get(
+                f"{base_url}/get_model",
+                headers={"X-Client-Id": args.client_id},
+                timeout=30
+            )
         except requests.exceptions.ConnectionError:
             print(f"[{args.client_id}] Lost connection, retrying...")
             time.sleep(args.poll_interval)
@@ -167,6 +191,12 @@ def main():
 
         # Same round as before — wait for next round
         if rnd == current_round:
+            time.sleep(args.poll_interval)
+            continue
+
+        if client_rng.random() < args.dropout_rate:
+            current_round = rnd
+            print(f"[{args.client_id}] Round {rnd} — simulating dropout, no update will be sent.")
             time.sleep(args.poll_interval)
             continue
 

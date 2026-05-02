@@ -19,6 +19,7 @@ METHODS = {
     "Federated non-IID":        ("outputs/metrics/federated_non_iid_metrics.json",        "#f59e42"),
     "Federated non-IID+Dropout":("outputs/metrics/federated_non_iid_dropout_metrics.json","#f06292"),
 }
+RESULTS_DIR = "results"
 
 # ── Figure ───────────────────────────────────────────────────────────────────
 fig, ax = plt.subplots(figsize=(12, 5.5))
@@ -112,6 +113,11 @@ fig.text(0.03, 0.97, "ACCURACY PER ROUND",
          color=TEXT, fontsize=14, fontweight="bold", va="top")
 fig.text(0.03, 0.91, "Fashion-MNIST  ·  all methods",
          color=SUBTEXT, fontsize=9, va="top")
-plt.savefig("iid_accuracy_rounds.png", dpi=160,
-            bbox_inches="tight", facecolor=BG)
-print("✓  Saved → iid_accuracy_rounds.png")
+os.makedirs(RESULTS_DIR, exist_ok=True)
+plt.savefig(
+    os.path.join(RESULTS_DIR, "iid_accuracy_rounds.png"),
+    dpi=160,
+    bbox_inches="tight",
+    facecolor=BG
+)
+print("✓  Saved → results/iid_accuracy_rounds.png")
