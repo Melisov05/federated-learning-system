@@ -1,17 +1,4 @@
-"""
-vm_client.py — Federated learning client for VM-based setup.
 
-Run on VM2 and VM3:
-    python vm_client.py --server-ip 192.168.56.10 --client-id client_1 --split iid
-    python vm_client.py --server-ip 192.168.56.10 --client-id client_2 --split iid
-
-Arguments:
-    --server-ip     IP of VM1 (the server)
-    --client-id     Unique name for this client (e.g. client_1, client_2)
-    --split         iid or non_iid
-    --num-clients   Total number of clients (must match server)
-    --local-epochs  Local training epochs per round
-"""
 
 import argparse
 import io
@@ -67,7 +54,6 @@ def get_my_indices(train_dataset, client_id, num_clients, split, shards_per_clie
     else:
         all_indices = split_dataset_non_iid(train_dataset, num_clients, shards_per_client, seed)
 
-
     idx = int(client_id.split("_")[-1]) - 1
     keys = sorted(all_indices.keys())
     return all_indices[keys[idx]]
@@ -109,7 +95,8 @@ def state_dict_to_bytes(sd):
 
 def bytes_to_state_dict(b):
     buf = io.BytesIO(b)
-    return torch.load(buf, map_location=DEVICE)
+    # weights_only=False needed for PyTorch 2.6+
+    return torch.load(buf, map_location=DEVICE, weights_only=False)
 
 
 def main():
@@ -119,7 +106,7 @@ def main():
     base_url = f"http://{args.server_ip}:{args.port}"
     print(f"[{args.client_id}] Connecting to server at {base_url}")
 
-    # ── Load dataset ──────────────────────────────────────────────────────────
+    
     train_dataset, _ = get_fashion_mnist_datasets()
     my_indices = get_my_indices(
         train_dataset,
@@ -132,7 +119,6 @@ def main():
     data_size = len(my_indices)
     print(f"[{args.client_id}] Local data size: {data_size} samples  (split={args.split})")
 
-  
     while True:
         try:
             resp = requests.post(f"{base_url}/register",
@@ -148,12 +134,10 @@ def main():
             print(f"[{args.client_id}] Server not reachable yet, retrying in 3s...")
         time.sleep(3)
 
-   
     model = FashionCNN().to(DEVICE)
     current_round = 0
 
     while True:
-       
         try:
             resp = requests.get(f"{base_url}/get_model", timeout=30)
         except requests.exceptions.ConnectionError:
@@ -162,20 +146,27 @@ def main():
             continue
 
         status = resp.headers.get("X-Status", "")
+        content_type = resp.headers.get("Content-Type", "")
 
+        # Server is not ready yet
         if resp.status_code == 202:
-            # waiting for other clients
             time.sleep(args.poll_interval)
             continue
 
-        if status == "done" or resp.status_code == 200 and not resp.content:
+        # Training finished
+        if status == "done":
             print(f"[{args.client_id}] Server says training is done. Exiting.")
             break
 
+        # Server returned JSON instead of model bytes — not ready yet
+        if "application/octet-stream" not in content_type:
+            time.sleep(args.poll_interval)
+            continue
+
         rnd = int(resp.headers.get("X-Round", 0))
 
+        # Same round as before — wait for next round
         if rnd == current_round:
-           
             time.sleep(args.poll_interval)
             continue
 
