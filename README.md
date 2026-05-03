@@ -46,31 +46,31 @@ python -m src.train_federated --split non_iid --rounds 10 --participation-rate 0
 
 ## Distributed VM Version
 
-Preferred course version:
+
 - 1 VM runs the aggregation server
-- 5 VMs run one client each
+- 3 VMs run one client each (could be more clients, in demo there are 3 for demonstration purposes)
 - clients communicate with the server over HTTP
 
 Run on the server VM:
 
 ```bash
-python -m src.vm_server --rounds 10 --num-clients 5 --participation-rate 1.0 --round-timeout 60
+python -m src.vm_server --rounds 10 --num-clients 3 --participation-rate 1.0 --round-timeout 60
 ```
 
 Run on each client VM after replacing `SERVER_VM_IP`:
 
 ```bash
-python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_1 --num-clients 5 --split iid
-python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_2 --num-clients 5 --split iid
-python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_3 --num-clients 5 --split iid
-python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_4 --num-clients 5 --split iid
-python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_5 --num-clients 5 --split iid
+python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_1 --num-clients 3 --split iid
+python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_2 --num-clients 3 --split iid
+python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_3 --num-clients 3 --split iid
+python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_4 --num-clients 3 --split iid
+python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_5 --num-clients 3 --split iid
 ```
 
 To demonstrate dropouts, either stop one client VM during a round or launch one client with:
 
 ```bash
-python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_5 --num-clients 5 --split iid --dropout-rate 0.5
+python -m src.vm_client --server-ip SERVER_VM_IP --port 5000 --client-id client_5 --num-clients 3 --split iid --dropout-rate 0.5
 ```
 
 Important:
